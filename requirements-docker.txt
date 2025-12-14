@@ -1,0 +1,15 @@
+# Minimal requirements for Docker-only testing
+# Use this if you're having issues installing full requirements.txt
+
+# Only needed for running test scripts locally
+# Most testing can be done via Docker and curl
+
+# HTTP client for testing
+httpx==0.25.2
+
+# Testing framework (optional)
+pytest==7.4.3
+pytest-asyncio==0.21.1
+
+# Note: All other dependencies are installed in Docker containers
+# You don't need to install them locally for testing

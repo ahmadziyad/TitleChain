@@ -1,0 +1,96 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: title-chain-nlp-agent
+  namespace: title-chain
+  labels:
+    app: title-chain-nlp-agent
+    component: agent
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: title-chain-nlp-agent
+  template:
+    metadata:
+      labels:
+        app: title-chain-nlp-agent
+        component: agent
+    spec:
+      containers:
+      - name: nlp-agent
+        image: title-chain-nlp-agent:latest
+        imagePullPolicy: Always
+        envFrom:
+        - configMapRef:
+            name: title-chain-config
+        - secretRef:
+            name: title-chain-secrets
+        env:
+        - name: DEBUG
+          value: "false"
+        - name: AGENT_TYPE
+          value: "nlp"
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "500m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+        livenessProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - "import sys; sys.exit(0)"
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - "import sys; sys.exit(0)"
+          initialDelaySeconds: 40
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: tmp
+        emptyDir: {}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: title-chain-nlp-agent-hpa
+  namespace: title-chain
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: title-chain-nlp-agent
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 75
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80

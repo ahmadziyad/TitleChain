@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: title-chain
+  labels:
+    name: title-chain
+    environment: production
